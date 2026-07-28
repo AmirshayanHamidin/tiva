@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiva — Taxes and visas for the people TurboTax forgot</title>
+<meta name="description" content="Tiva handles nonresident tax filing and immigration paperwork for international students and visa holders. Check which forms you need in 60 seconds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1F2B45; --paper:#FBFAF7; --approve:#157F5F; --stamp:#C24C3F;
+  --line:#D8D5CC; --field:#F0EEE6; --muted:#5A6478;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+a{color:var(--ink)}
+:focus-visible{outline:3px solid var(--approve);outline-offset:2px}
+.mono{font-family:'IBM Plex Mono',monospace}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* nav */
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:600;letter-spacing:-.01em;text-decoration:none}
+.logo span{color:var(--approve)}
+nav .cta{font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-decoration:none;border:1.5px solid var(--ink);padding:8px 16px;border-radius:3px;transition:background .15s,color .15s}
+nav .cta:hover{background:var(--ink);color:var(--paper)}
+
+/* hero */
+.hero{padding:72px 0 56px}
+.hero h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(2.3rem,6vw,4rem);line-height:1.05;letter-spacing:-.02em;max-width:16ch}
+.hero h1 em{font-style:italic;color:var(--approve)}
+.hero p{margin-top:22px;max-width:56ch;font-size:1.05rem;color:var(--muted)}
+.hero .actions{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{font-family:'IBM Plex Mono',monospace;font-size:.85rem;text-decoration:none;padding:13px 22px;border-radius:3px;border:1.5px solid var(--ink);display:inline-block;transition:transform .12s,background .15s,color .15s}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--approve);border-color:var(--approve);transform:translateY(-1px)}
+.btn.ghost:hover{background:var(--field)}
+
+/* wrong form strip */
+.strip{border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:26px 0;margin:28px 0 0}
+.strip .row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.formtag{font-family:'IBM Plex Mono',monospace;font-size:1.05rem;font-weight:600;padding:8px 14px;border:1.5px solid currentColor;border-radius:3px;white-space:nowrap}
+.wrong{color:var(--stamp);text-decoration:line-through;text-decoration-thickness:2.5px}
+.right{color:var(--approve)}
+.arrow{font-family:'IBM Plex Mono',monospace;font-size:1.2rem;color:var(--muted)}
+.strip p{color:var(--muted);font-size:.92rem;max-width:44ch}
+
+/* sections */
+section{padding:64px 0}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.6rem,3.6vw,2.3rem);letter-spacing:-.015em;line-height:1.15}
+.sub{color:var(--muted);margin-top:10px;max-width:58ch}
+
+/* checker as a form document */
+.doc{margin-top:34px;background:#fff;border:1.5px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--field)}
+.doc-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 22px;border-bottom:1.5px solid var(--ink);flex-wrap:wrap}
+.doc-head .t{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.85rem;letter-spacing:.06em}
+.doc-head .n{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--muted)}
+.part{padding:22px;border-bottom:1px solid var(--line)}
+.part:last-of-type{border-bottom:none}
+.part-label{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.12em;color:var(--muted);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:3px;padding:12px;cursor:pointer;background:var(--paper);transition:border-color .12s}
+label.opt:hover{border-color:var(--ink)}
+label.opt input{accent-color:var(--approve);margin-top:3px}
+label.opt .name{font-family:'IBM Plex Mono',monospace;font-size:.82rem;font-weight:600}
+label.opt .d{font-size:.8rem;color:var(--muted);line-height:1.4}
+.fieldrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.08em;color:var(--muted)}
+.field input,.field select{font-family:'IBM Plex Mono',monospace;font-size:.95rem;padding:10px 12px;border:1.5px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink);width:130px}
+.field select{width:auto;min-width:150px}
+.field input:focus,.field select:focus{border-color:var(--approve);outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-family:'IBM Plex Mono',monospace;font-size:.72rem;border:1px solid var(--line);background:var(--field);border-radius:20px;padding:5px 12px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.dayblock{margin-bottom:16px}
+.runrow{padding:22px;display:flex;justify-content:flex-end}
+#runBtn{font-family:'IBM Plex Mono',monospace;font-size:.9rem;font-weight:600;background:var(--approve);color:#fff;border:none;border-radius:3px;padding:14px 26px;cursor:pointer;transition:transform .12s,filter .15s}
+#runBtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+
+/* result */
+#result{display:none;margin-top:26px;background:#fff;border:1.5px solid var(--approve);border-radius:4px;padding:26px 22px;position:relative;overflow:hidden}
+#result.show{display:block}
+.status-line{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.12em;color:var(--muted)}
+.status{font-family:'Fraunces',serif;font-size:clamp(1.5rem,4vw,2.1rem);font-weight:600;margin-top:6px}
+.status.nr{color:var(--ink)} .status.res{color:var(--ink)}
+.spt{font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--muted);margin-top:6px}
+.forms{margin-top:20px;display:grid;gap:10px}
+.form-item{border:1px solid var(--line);border-left:4px solid var(--approve);border-radius:3px;padding:12px 14px;background:var(--paper)}
+.form-item .fn{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.9rem}
+.form-item .fw{font-size:.85rem;color:var(--muted);margin-top:3px}
+.note{font-size:.85rem;color:var(--muted);margin-top:10px;padding-left:16px;position:relative}
+.note::before{content:"›";position:absolute;left:0;color:var(--approve);font-weight:600}
+.treaty{margin-top:18px;border:1px dashed var(--line);border-radius:3px;padding:12px 14px;font-size:.85rem;background:var(--field)}
+.treaty b{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.1em;display:block;margin-bottom:4px;color:var(--muted)}
+.stamp{position:absolute;top:18px;right:16px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.7rem;letter-spacing:.14em;color:var(--approve);border:2.5px solid var(--approve);border-radius:4px;padding:8px 12px;transform:rotate(-8deg);opacity:0}
+@keyframes stampIn{0%{transform:rotate(-8deg) scale(2.2);opacity:0}60%{transform:rotate(-8deg) scale(.95);opacity:1}100%{transform:rotate(-8deg) scale(1);opacity:.92}}
+#result.show .stamp{animation:stampIn .45s cubic-bezier(.2,.8,.3,1.2) .15s forwards}
+@media (prefers-reduced-motion:reduce){#result.show .stamp{animation:none;opacity:.92}}
+.disc{font-size:.75rem;color:var(--muted);margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+
+/* roadmap */
+.road{margin-top:34px;display:grid;gap:0;border-left:2px solid var(--line);padding-left:26px}
+.stop{position:relative;padding:0 0 30px}
+.stop:last-child{padding-bottom:0}
+.stop::before{content:"";position:absolute;left:-33px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2.5px solid var(--muted)}
+.stop.now::before{background:var(--approve);border-color:var(--approve)}
+.stop .yr{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.12em;color:var(--muted)}
+.stop.now .yr{color:var(--approve)}
+.stop h3{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:600;margin-top:4px}
+.stop p{font-size:.9rem;color:var(--muted);max-width:52ch;margin-top:4px}
+
+/* waitlist + footer */
+.wait{background:var(--ink);color:var(--paper);border-radius:4px;padding:46px 30px;text-align:center;margin-top:10px}
+.wait h2{color:var(--paper)}
+.wait p{color:#B8C0D4;max-width:48ch;margin:12px auto 26px}
+.wait .btn{border-color:var(--paper);color:var(--paper)}
+.wait .btn:hover{background:var(--paper);color:var(--ink)}
+footer{padding:44px 0 60px;font-size:.8rem;color:var(--muted)}
+footer .mono{font-size:.72rem;letter-spacing:.08em}
+footer p{margin-top:8px;max-width:70ch}
+@media(max-width:640px){.hero{padding:48px 0 40px}section{padding:48px 0}.doc-head{padding:14px 16px}.part{padding:16px}.runrow{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#">tiva<span>.</span></a>
+    <a class="cta" href="#waitlist">Join the waitlist</a>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">Tax · Immigration · Visa Applicants</p>
+    <h1>Taxes and visas, for the people <em>TurboTax forgot.</em></h1>
+    <p>Over a million international students and workers must file a nonresident return every year. Most file the wrong form, and mistakes can follow you all the way to a green card application. Tiva asks plain questions, applies the actual IRS rules, and prepares exactly what you need.</p>
+    <div class="actions">
+      <a class="btn primary" href="#checker">Check which forms you need</a>
+      <a class="btn ghost" href="#waitlist">Join the waitlist</a>
+    </div>
+    <div class="strip">
+      <div class="row">
+        <span class="formtag wrong">Form 1040</span>
+        <span class="arrow">→</span>
+        <span class="formtag right">Form 1040-NR</span>
+        <p>The form most nonresidents accidentally file, versus the one the IRS actually requires from them. Consumer tax software does not support the second one.</p>
+      </div>
+    </div>
+  </header>
+
+  <section id="checker">
+    <p class="eyebrow">Live demo · Tax year 2025</p>
+    <h2>Sixty seconds to the right forms.</h2>
+    <p class="sub">This is a working prototype of Tiva's first step: residency status and your federal form checklist, from four plain questions.</p>
+
+    <div class="doc" role="form" aria-label="Tiva form checker">
+      <div class="doc-head">
+        <span class="t">TIVA WORKSHEET — RESIDENCY &amp; FILING CHECK</span>
+        <span class="n">No. 2025-001 · Prototype</span>
+      </div>
+
+      <div class="part">
+        <div class="part-label">PART I — VISA STATUS IN 2025</div>
+        <div class="grid" id="visaGrid">
+          <label class="opt"><input type="radio" name="visa" value="F1" checked><span><span class="name">F-1</span><span class="d"> — Student</span></span></label>
+          <label class="opt"><input type="radio" name="visa" value="J1S"><span><span class="name">J-1</span><span class="d"> — Student</span></span></label>
+          <label class="opt"><input type="radio" name="visa" value="J1R"><span><span class="name">J-1</span><span class="d"> — Researcher, teacher or trainee</span></span></label>
+          <label class="opt"><input type="radio" name="visa" value="H1B"><span><span class="name">H-1B / other</span><span class="d"> — Work visa</span></span></label>
+        </div>
+        <div class="fieldrow" style="margin-top:16px">
+          <div class="field">
+            <label for="firstYear">FIRST YEAR IN THE US IN THIS STATUS</label>
+            <input id="firstYear" type="number" min="2010" max="2025" value="2024">
+          </div>
+          <div class="field">
+            <label for="greenCard">DO YOU HOLD A GREEN CARD?</label>
+            <select id="greenCard"><option value="no" selected>No</option><option value="yes">Yes</option></select>
+          </div>
+          <div class="field" id="jLookbackField" style="display:none">
+            <label for="jPrior">EXEMPT YEARS IN 2019–2024</label>
+            <select id="jPrior"><option value="0">0 years</option><option value="1">1 year</option><option value="2">2 or more</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">PART II — DAYS PRESENT IN THE US</div>
+        <div class="dayblock">
+          <div class="field"><label for="d25">DAYS IN 2025</label><input id="d25" type="number" min="0" max="365" value="365"></div>
+          <div class="chips" data-for="d25"><button type="button" class="chip" data-v="365">All year</button><button type="button" class="chip" data-v="270">School year ≈270</button><button type="button" class="chip" data-v="180">About half</button><button type="button" class="chip" data-v="0">None</button></div>
+        </div>
+        <div class="dayblock">
+          <div class="field"><label for="d24">DAYS IN 2024</label><input id="d24" type="number" min="0" max="366" value="140"></div>
+          <div class="chips" data-for="d24"><button type="button" class="chip" data-v="366">All year</button><button type="button" class="chip" data-v="270">School year ≈270</button><button type="button" class="chip" data-v="180">About half</button><button type="button" class="chip" data-v="0">None</button></div>
+        </div>
+        <div class="dayblock" style="margin-bottom:0">
+          <div class="field"><label for="d23">DAYS IN 2023</label><input id="d23" type="number" min="0" max="365" value="0"></div>
+          <div class="chips" data-for="d23"><button type="button" class="chip" data-v="365">All year</button><button type="button" class="chip" data-v="270">School year ≈270</button><button type="button" class="chip" data-v="180">About half</button><button type="button" class="chip" data-v="0">None</button></div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">PART III — INCOME &amp; COUNTRY</div>
+        <div class="fieldrow">
+          <div class="field">
+            <label for="income">US INCOME IN 2025?</label>
+            <select id="income"><option value="yes">Yes — wages, stipend or scholarship</option><option value="no">No US income</option></select>
+          </div>
+          <div class="field">
+            <label for="country">COUNTRY OF TAX RESIDENCE</label>
+            <select id="country">
+              <option value="IN">India</option>
+              <option value="CN">China</option>
+              <option value="KR">South Korea</option>
+              <option value="BD">Bangladesh</option>
+              <option value="VN">Vietnam</option>
+              <option value="TW">Taiwan</option>
+              <option value="JP">Japan</option>
+              <option value="DE">Germany</option>
+              <option value="FR">France</option>
+              <option value="ES">Spain</option>
+              <option value="TH">Thailand</option>
+              <option value="PH">Philippines</option>
+              <option value="PK">Pakistan</option>
+              <option value="NP">Nepal</option>
+              <option value="IR">Iran</option>
+              <option value="OTHER" selected>Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="runrow"><button id="runBtn" type="button">Run the check →</button></div>
+    </div>
+
+    <div id="result" aria-live="polite">
+      <div class="stamp">TIVA · CHECKED<br>TY 2025</div>
+      <div class="status-line">YOUR STATUS FOR TAX YEAR 2025</div>
+      <div class="status" id="statusOut"></div>
+      <div class="spt" id="sptOut"></div>
+      <div class="forms" id="formsOut"></div>
+      <div class="treaty" id="treatyOut"></div>
+      <div id="notesOut"></div>
+      <div class="runrow" id="estCTA" style="display:none;padding:16px 0 0"><button id="estBtn" type="button" style="font-family:'IBM Plex Mono',monospace;font-size:.85rem;font-weight:600;background:var(--ink);color:#fff;border:none;border-radius:3px;padding:12px 20px;cursor:pointer">Continue → estimate my 2025 tax</button></div>
+      <div class="disc">Prototype for demonstration, simplified rules based on IRS Publication 519. The green card test, dual status detection and the teacher/trainee lookback are included, closer connection exceptions and state computation are in the full product. This is not tax or legal advice.</div>
+    </div>
+
+    <div class="doc" id="estimate" style="display:none;margin-top:26px" role="form" aria-label="Tax estimate">
+      <div class="doc-head">
+        <span class="t">TIVA WORKSHEET — DRAFT 1040-NR ESTIMATE</span>
+        <span class="n">No. 2025-002 · Prototype</span>
+      </div>
+      <div class="part">
+        <div class="part-label">PART IV — 2025 INCOME</div>
+        <div class="fieldrow">
+          <div class="field"><label for="wages">WAGES (W-2 BOX 1) $</label><input id="wages" type="number" min="0" value="24000"></div>
+          <div class="field"><label for="withheld">FEDERAL TAX WITHHELD (BOX 2) $</label><input id="withheld" type="number" min="0" value="2400"></div>
+          <div class="field"><label for="scholarship">TAXABLE SCHOLARSHIP (1042-S) $</label><input id="scholarship" type="number" min="0" value="0"></div>
+        </div>
+      </div>
+      <div class="runrow"><button id="calcBtn" type="button" style="font-family:'IBM Plex Mono',monospace;font-size:.9rem;font-weight:600;background:var(--approve);color:#fff;border:none;border-radius:3px;padding:14px 26px;cursor:pointer">Draft my estimate →</button></div>
+    </div>
+
+    <div id="estResult" style="display:none;margin-top:26px;background:#fff;border:1.5px solid var(--ink);border-radius:4px;padding:26px 22px">
+      <div class="status-line">DRAFT 1040-NR SUMMARY · TAX YEAR 2025 · ESTIMATE</div>
+      <div id="estLines" style="margin-top:16px"></div>
+      <div id="estBottom" style="margin-top:14px;border-top:1.5px solid var(--ink);padding-top:14px"></div>
+      <div class="disc">Estimate uses 2025 single filer rates, treaty simplifications for China and India students, and assumes all income is effectively connected. The full product prepares the actual return. Not tax advice.</div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">The plan</p>
+    <h2>The return is the wedge. The relationship is the company.</h2>
+    <p class="sub">The same person who files a scared 1040-NR as a freshman needs help every year after. Tiva keeps them.</p>
+    <div class="road">
+      <div class="stop now"><span class="yr">YEAR 1 — NOW</span><h3>Nonresident tax filing</h3><p>Plain language interview, in English or your native language. Residency, treaties, federal and state returns, FICA refunds. Priced like Sprintax, built like a product people actually like.</p></div>
+      <div class="stop"><span class="yr">YEAR 2-4</span><h3>Student life paperwork</h3><p>Form 8843 reminders, CPT and OPT applications assembled and checked, SEVIS compliance alerts before problems become status violations.</p></div>
+      <div class="stop"><span class="yr">YEAR 4-6</span><h3>Work visa documents</h3><p>H-1B document preparation and evidence organization, done with licensed partners where the law requires a lawyer.</p></div>
+      <div class="stop"><span class="yr">YEAR 6+</span><h3>The system of record</h3><p>Every form, date and document from a decade in the US, organized and ready the day a green card application needs them.</p></div>
+    </div>
+  </section>
+
+  <section id="waitlist">
+    <div class="wait">
+      <h2>Filing season 2027 opens in January.</h2>
+      <p>Be first in line when Tiva prepares real returns. Students, OPT workers and university international offices welcome.</p>
+      <a class="btn" href="mailto:hello@usetiva.com?subject=Tiva%20waitlist&body=Visa%20type%3A%0ACountry%3A%0AUniversity%20or%20employer%3A">Join the waitlist</a>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mono">TIVA · SAN FRANCISCO</span>
+    <p>Built by an F-1 student who filed the 1040-NR the hard way. Tiva is a software product, not a law firm or accounting firm, and nothing here is tax or legal advice. Prototype, tax year 2025 rules, simplified.</p>
+  </footer>
+</div>
+
+<script>
+// Tiva rules engine v2 — tax year 2025, based on IRS Pub 519. Simplifications noted inline.
+// Student wage-exemption treaty table (Income Code 20), VERIFIED against IRS Pub 901 quick reference
+// and IRS Pub 4011 (Rev. 10-2025). amt: fixed annual wage exclusion, 'STD': standard deduction instead,
+// null: no student wage exemption. retro: benefits lost retroactively if limits exceeded.
+var TREATIES = {
+  CN: { amt: 5000, text: 'US-China treaty, Article 20(c): up to $5,000 of wages exempt per year for students, no time limit, and it survives becoming a resident. Qualifying scholarship grants can be fully exempt under Article 20(b). Not available to residents of Hong Kong, Macao or Taiwan.' },
+  IN: { amt: 'STD', text: 'US-India treaty, Article 21(2): students from India can claim the standard deduction ($15,750 for 2025), which most other nonresidents cannot.' },
+  BD: { amt: 8000, text: 'US-Bangladesh treaty, Article 21(2): up to $8,000 of wages exempt per year for students (2 year limit for apprentices).' },
+  KR: { amt: 2000, text: 'US-South Korea treaty, Article 21(1): up to $2,000 of wages exempt per year for students, 5 year limit.' },
+  FR: { amt: 5000, text: 'US-France treaty, Article 21(1): up to $5,000 of wages exempt per year for students, 5 year limit.' },
+  DE: { amt: 9000, retro: true, text: 'US-Germany treaty, Article 20(4): up to $9,000 of wages exempt, 4 year limit, CAUTION, benefits are lost retroactively if limits are exceeded.' },
+  ES: { amt: 5000, text: 'US-Spain treaty, Article 22(1): up to $5,000 of wages exempt per year for students, 5 year limit.' },
+  TH: { amt: 3000, text: 'US-Thailand treaty, Article 22(1): up to $3,000 of wages exempt per year for students, 5 year limit.' },
+  PH: { amt: 3000, text: 'US-Philippines treaty, Article 22(1): up to $3,000 of wages exempt per year for students, 5 year limit.' },
+  PK: { amt: 5000, text: 'US-Pakistan treaty, Article XIII(1): up to $5,000 of wages exempt per year for students, no time limit.' },
+  IR: { amt: null, text: 'There is no US-Iran income tax treaty. Full nonresident rules apply, no treaty relief.' },
+  VN: { amt: null, text: 'There is no US-Vietnam income tax treaty in force. Full nonresident rules apply.' },
+  TW: { amt: null, text: 'No US-Taiwan income tax treaty, and the US-China treaty explicitly excludes residents of Taiwan.' },
+  NP: { amt: null, text: 'There is no US-Nepal income tax treaty. Full nonresident rules apply.' },
+  JP: { amt: null, text: 'The US-Japan treaty (2003) has no wage exemption for students, only certain payments from abroad are covered (Article 19).' }
+};
+function isExemptStudentYear(firstYear, year) {
+  if (!firstYear || year < firstYear) return false;
+  return (year - firstYear + 1) <= 5; // F/J/M/Q students: any part of 5 calendar years (lifetime)
+}
+function determine(input) {
+  var TY = 2025;
+  var visa = input.visa, firstYear = +input.firstYear;
+  var d25 = +input.d25 || 0, d24 = +input.d24 || 0, d23 = +input.d23 || 0;
+  var hasIncome = !!input.hasIncome, country = input.country || 'OTHER';
+  var greenCard = !!input.greenCard;
+  var jPriorExemptYears = +input.jPriorExemptYears || 0; // of 2019-2024, for J researchers
+  var notes = [];
+
+  // Green card test trumps everything
+  if (greenCard) {
+    return {
+      year: TY, status: 'RESIDENT ALIEN', resident: true, exempt: false, spt: null,
+      forms: [{ name: 'Form 1040', why: 'Green card holders are resident aliens under the green card test, regardless of days present.' }],
+      treaty: 'Treaty benefits for residents are limited by saving clauses. The full product checks yours.',
+      notes: ['If you hold foreign bank accounts over $10,000 combined, FBAR (FinCEN 114) may also apply.']
+    };
+  }
+
+  var exemptNow = false, e24 = false, e23 = false;
+  if (visa === 'F1' || visa === 'J1S') {
+    exemptNow = isExemptStudentYear(firstYear, TY);
+    e24 = isExemptStudentYear(firstYear, 2024);
+    e23 = isExemptStudentYear(firstYear, 2023);
+    if (exemptNow) notes.push('You are an "exempt individual" for 2025 (first 5 calendar years as a student), so your days do not count toward the substantial presence test.');
+  } else if (visa === 'J1R') {
+    // Proper 2-of-6 lookback: not exempt in 2025 if exempt during any part of 2 of the preceding 6 calendar years
+    exemptNow = jPriorExemptYears < 2;
+    e24 = firstYear <= 2024 && (2024 - firstYear + 1) <= 2; // approximation for day-zeroing
+    e23 = firstYear <= 2023 && (2023 - firstYear + 1) <= 2;
+    if (exemptNow) notes.push('You are an "exempt individual" for 2025: you were exempt in fewer than 2 of the previous 6 calendar years (teacher/trainee rule, simplified, the foreign employer exception is in the full product).');
+    else notes.push('Teacher/trainee lookback: exempt in 2 of the last 6 years already, so your days count in 2025.');
+  }
+
+  var resident, sptDetail = null;
+  if (exemptNow) resident = false;
+  else {
+    var c24 = e24 ? 0 : d24, c23 = e23 ? 0 : d23;
+    if (e24 || e23) notes.push('Days from your exempt individual years were excluded from the test, as the IRS requires.');
+    var weighted = d25 + c24 / 3 + c23 / 6;
+    resident = d25 >= 31 && weighted >= 183;
+    sptDetail = { d25: d25, c24: Math.round((c24 / 3) * 10) / 10, c23: Math.round((c23 / 6) * 10) / 10, total: Math.round(weighted * 10) / 10 };
+  }
+
+  // Dual-status detection (heuristic)
+  if (resident && firstYear === TY) {
+    notes.push('Dual-status alert: your residency likely started partway through 2025, so 2025 is probably a dual-status year with a split return. The full product handles the split, talk to a professional for this year.');
+  }
+
+  var forms = [];
+  if (resident) {
+    forms.push({ name: 'Form 1040', why: 'You meet the substantial presence test, so you file as a resident for tax purposes.' });
+    notes.push('If you hold foreign bank accounts over $10,000 combined, FBAR (FinCEN 114) may also apply.');
+  } else {
+    if (hasIncome) forms.push({ name: 'Form 1040-NR', why: 'Nonresident aliens with US income file this, not the regular 1040. TurboTax does not support it.' });
+    if (exemptNow) forms.push({ name: 'Form 8843', why: 'Required for every exempt individual, even with zero income.' });
+    if (!hasIncome && !exemptNow) forms.push({ name: 'Likely no federal filing', why: 'No US income and no exempt individual status generally means no federal return, but verify state rules.' });
+  }
+  if (!resident && hasIncome && (visa === 'F1' || visa === 'J1S')) {
+    notes.push('FICA: nonresident students are exempt from Social Security and Medicare tax. If your employer withheld it, it is refundable (Form 843 + 8316).');
+  }
+
+  var t = TREATIES[country];
+  var treaty = t ? t.text : 'The US has income tax treaties with roughly 66 countries. The full product checks yours automatically (see IRS Publication 901).';
+
+  notes.push('State returns (like California) follow separate residency rules. Tiva will prepare those too.');
+
+  return { year: TY, status: resident ? 'RESIDENT ALIEN' : 'NONRESIDENT ALIEN', resident: resident, exempt: exemptNow, spt: sptDetail, forms: forms, treaty: treaty, notes: notes };
+}
+
+// --- 2025 tax estimate (single / NR rates), prototype quality ---
+var BRACKETS_2025 = [
+  [0, 0.10], [11925, 0.12], [48475, 0.22], [103350, 0.24],
+  [197300, 0.32], [250525, 0.35], [626350, 0.37]
+];
+// VERIFIED July 27, 2026: OBBBA (Public Law 119-21, signed July 4, 2025) retroactively raised the
+// TY2025 standard deduction to $15,750 single / MFS (source: irs.gov OBBB provisions page, eitc.irs.gov).
+// Brackets below match Rev. Proc. 2024-40 figures (10% top $11,925 ... 37% above $626,350), unchanged by OBBBA.
+var STD_DEDUCTION_2025 = 15750;
+function taxFromBrackets(taxable) {
+  if (taxable <= 0) return 0;
+  var tax = 0;
+  for (var i = 0; i < BRACKETS_2025.length; i++) {
+    var lo = BRACKETS_2025[i][0], rate = BRACKETS_2025[i][1];
+    var hi = (i + 1 < BRACKETS_2025.length) ? BRACKETS_2025[i + 1][0] : Infinity;
+    if (taxable > lo) tax += (Math.min(taxable, hi) - lo) * rate;
+    else break;
+  }
+  return Math.round(tax);
+}
+function estimate1040NR(input) {
+  var wages = Math.max(0, +input.wages || 0);
+  var scholarship = Math.max(0, +input.scholarship || 0); // taxable, non-tuition portion
+  var withheld = Math.max(0, +input.withheld || 0);
+  var country = input.country || 'OTHER';
+  var isStudent = !!input.isStudent;
+  var lines = [];
+  var treatyExclusion = 0, deduction = 0;
+
+  lines.push({ label: 'Wages (W-2 box 1)', amt: wages });
+  lines.push({ label: 'Taxable scholarship (1042-S, non tuition portion)', amt: scholarship });
+  var gross = wages + scholarship;
+
+  var tr = TREATIES[country];
+  if (tr && typeof tr.amt === 'number' && isStudent) {
+    treatyExclusion = Math.min(tr.amt, gross);
+    lines.push({ label: 'Treaty exclusion (' + country + ' student article)' + (tr.retro ? ' CAUTION retroactive limits' : ''), amt: -treatyExclusion });
+  }
+  if (country === 'IN' && isStudent) {
+    deduction = Math.min(STD_DEDUCTION_2025, Math.max(0, gross - treatyExclusion));
+    lines.push({ label: 'Standard deduction, US-India Art. 21(2)', amt: -deduction });
+  } else {
+    lines.push({ label: 'Standard deduction', amt: 0, note: 'not available to most nonresidents' });
+  }
+
+  var taxable = Math.max(0, gross - treatyExclusion - deduction);
+  var tax = taxFromBrackets(taxable);
+  var balance = Math.round(withheld - tax);
+  return {
+    lines: lines,
+    taxable: taxable,
+    tax: tax,
+    withheld: withheld,
+    refund: balance >= 0 ? balance : 0,
+    owed: balance < 0 ? -balance : 0
+  };
+}
+
+
+
+document.querySelectorAll('.chip').forEach(function(ch){
+  ch.addEventListener('click',function(){
+    var target=document.getElementById(ch.parentElement.getAttribute('data-for'));
+    target.value=ch.getAttribute('data-v');
+  });
+});
+
+document.querySelectorAll('input[name="visa"]').forEach(function(radio){
+  radio.addEventListener('change',function(){
+    document.getElementById('jLookbackField').style.display = (radio.value==='J1R' && radio.checked) ? 'flex' : 'none';
+  });
+});
+
+var lastCheck=null;
+document.getElementById('runBtn').addEventListener('click',function(){
+  var visa=document.querySelector('input[name="visa"]:checked').value;
+  var r=determine({
+    visa:visa,
+    firstYear:document.getElementById('firstYear').value,
+    d25:document.getElementById('d25').value,
+    d24:document.getElementById('d24').value,
+    d23:document.getElementById('d23').value,
+    hasIncome:document.getElementById('income').value==='yes',
+    country:document.getElementById('country').value,
+    greenCard:document.getElementById('greenCard').value==='yes',
+    jPriorExemptYears:document.getElementById('jPrior').value
+  });
+  lastCheck={r:r,country:document.getElementById('country').value,isStudent:(visa==='F1'||visa==='J1S')};
+  document.getElementById('statusOut').textContent=r.status;
+  document.getElementById('statusOut').className='status '+(r.resident?'res':'nr');
+  var spt=document.getElementById('sptOut');
+  if(r.spt){spt.textContent='Substantial presence test: '+r.spt.d25+' + '+r.spt.c24+' + '+r.spt.c23+' = '+r.spt.total+' weighted days ('+(r.resident?'meets':'below')+' the 183 threshold)';}
+  else{spt.textContent='Substantial presence test: not applied, exempt individual year.';}
+  var f=document.getElementById('formsOut');f.innerHTML='';
+  r.forms.forEach(function(x){
+    var div=document.createElement('div');div.className='form-item';
+    var fn=document.createElement('div');fn.className='fn';fn.textContent=x.name;
+    var fw=document.createElement('div');fw.className='fw';fw.textContent=x.why;
+    div.appendChild(fn);div.appendChild(fw);f.appendChild(div);
+  });
+  var t=document.getElementById('treatyOut');
+  t.innerHTML='';
+  var tb=document.createElement('b');tb.textContent='TREATY CHECK';
+  t.appendChild(tb);t.appendChild(document.createTextNode(r.treaty));
+  var n=document.getElementById('notesOut');n.innerHTML='';
+  r.notes.forEach(function(x){var d=document.createElement('div');d.className='note';d.textContent=x;n.appendChild(d);});
+  var showEst=!r.resident && document.getElementById('income').value==='yes';
+  document.getElementById('estCTA').style.display=showEst?'flex':'none';
+  document.getElementById('estimate').style.display='none';
+  document.getElementById('estResult').style.display='none';
+  var res=document.getElementById('result');
+  res.classList.remove('show');void res.offsetWidth;res.classList.add('show');
+  res.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+
+document.getElementById('estBtn').addEventListener('click',function(){
+  var est=document.getElementById('estimate');
+  est.style.display='block';
+  est.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+
+function money(n){return (n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');}
+document.getElementById('calcBtn').addEventListener('click',function(){
+  if(!lastCheck)return;
+  var e=estimate1040NR({
+    wages:document.getElementById('wages').value,
+    scholarship:document.getElementById('scholarship').value,
+    withheld:document.getElementById('withheld').value,
+    country:lastCheck.country,
+    isStudent:lastCheck.isStudent
+  });
+  var box=document.getElementById('estLines');box.innerHTML='';
+  e.lines.forEach(function(l){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;justify-content:space-between;gap:12px;font-size:.9rem;padding:7px 0;border-bottom:1px solid var(--line)';
+    var a=document.createElement('span');a.textContent=l.label+(l.note?' ('+l.note+')':'');
+    var b=document.createElement('span');b.className='mono';b.style.fontWeight='600';b.textContent=money(l.amt);
+    row.appendChild(a);row.appendChild(b);box.appendChild(row);
+  });
+  var bottom=document.getElementById('estBottom');bottom.innerHTML='';
+  [['Taxable income',e.taxable],['Estimated federal tax (2025 rates)',e.tax],['Federal tax withheld',e.withheld]].forEach(function(p){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;justify-content:space-between;gap:12px;font-size:.92rem;padding:5px 0';
+    var a=document.createElement('span');a.textContent=p[0];
+    var b=document.createElement('span');b.className='mono';b.style.fontWeight='600';b.textContent=money(p[1]);
+    row.appendChild(a);row.appendChild(b);bottom.appendChild(row);
+  });
+  var final=document.createElement('div');
+  final.style.cssText='display:flex;justify-content:space-between;gap:12px;font-size:1.05rem;padding:12px 0 0;margin-top:8px;border-top:1.5px solid var(--ink);font-weight:600';
+  var fa=document.createElement('span');fa.textContent=e.refund>0?'Estimated refund':'Estimated amount owed';
+  var fb=document.createElement('span');fb.className='mono';fb.style.color=e.refund>0?'var(--approve)':'var(--stamp)';fb.textContent=money(e.refund>0?e.refund:e.owed);
+  final.appendChild(fa);final.appendChild(fb);bottom.appendChild(final);
+  var er=document.getElementById('estResult');er.style.display='block';
+  er.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+</script>
+</body>
+</html>
+
